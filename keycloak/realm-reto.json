@@ -1,0 +1,32 @@
+{
+  "realm": "reto",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 3600,
+  "clients": [
+    {
+      "clientId": "reto-client",
+      "name": "Cliente Postman",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "tester",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Usuario",
+      "lastName": "Prueba",
+      "email": "tester@reto.com",
+      "credentials": [
+        { "type": "password", "value": "tester123", "temporary": false }
+      ]
+    }
+  ]
+}

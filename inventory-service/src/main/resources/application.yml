@@ -1,0 +1,24 @@
+server:
+  port: 8082
+
+spring:
+  reactor:
+    context-propagation: auto   # lleva el traceId a los logs
+  application:
+    name: inventory-service
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:inventory_db}
+    username: ${DB_USER:inventory}
+    password: ${DB_PASSWORD:inventory}
+  sql:
+    init:
+      mode: always   # ejecuta schema.sql y data.sql al arrancar
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  paths-to-match: /api/inventory/products/**   # solo lo publicado por el Gateway

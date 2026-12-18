@@ -1,0 +1,29 @@
+server:
+  port: 8081
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8180/realms/reto/protocol/openid-connect/certs}
+  reactor:
+    context-propagation: auto   # lleva el traceId a los logs
+  application:
+    name: order-service
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:order_db}
+    username: ${DB_USER:orders}
+    password: ${DB_PASSWORD:orders}
+  sql:
+    init:
+      mode: always
+
+inventory:
+  base-url: ${INVENTORY_BASE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

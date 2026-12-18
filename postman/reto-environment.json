@@ -1,0 +1,37 @@
+{
+  "name": "Reto - Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "enabled": true
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "http://localhost:8180",
+      "enabled": true
+    },
+    {
+      "key": "clientId",
+      "value": "reto-client",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "tester",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "tester123",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

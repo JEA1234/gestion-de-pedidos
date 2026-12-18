@@ -1,0 +1,90 @@
+services:
+
+  inventory-db:
+    image: postgres:16-alpine
+    container_name: inventory-db
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+    volumes:
+      - inventory-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  order-db:
+    image: postgres:16-alpine
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+    volumes:
+      - order-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d order_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    environment:
+      DB_HOST: inventory-db
+      DB_PORT: 5432
+      DB_NAME: inventory_db
+      DB_USER: inventory
+      DB_PASSWORD: inventory
+    depends_on:
+      inventory-db:
+        condition: service_healthy
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    environment:
+      DB_HOST: order-db
+      DB_PORT: 5432
+      DB_NAME: order_db
+      DB_USER: orders
+      DB_PASSWORD: orders
+      INVENTORY_BASE_URL: http://inventory-service:8082
+      JWT_JWK_SET_URI: http://keycloak:8080/realms/reto/protocol/openid-connect/certs
+    depends_on:
+      order-db:
+        condition: service_healthy
+      inventory-service:
+        condition: service_started
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"   # Postman pide el token aqui (http://localhost:8180)
+    volumes:
+      - ./keycloak/realm-reto.json:/opt/keycloak/data/import/realm-reto.json:ro
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    environment:
+      ORDER_SERVICE_URL: http://order-service:8081
+      INVENTORY_SERVICE_URL: http://inventory-service:8082
+      JWT_JWK_SET_URI: http://keycloak:8080/realms/reto/protocol/openid-connect/certs
+    ports:
+      - "8080:8080"   # unico punto publico del sistema
+    depends_on:
+      - order-service
+      - inventory-service
+
+volumes:
+  inventory-data:
+  order-data:

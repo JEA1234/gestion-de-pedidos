@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000   # ms
+            response-timeout: 10s
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Clave publica de Keycloak para validar la firma del JWT (se consulta de forma perezosa)
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8180/realms/reto/protocol/openid-connect/certs}
+
+# Destinos internos (en Docker se sobreescriben por variables de entorno)
+routes:
+  order-service-url: ${ORDER_SERVICE_URL:http://localhost:8081}
+  inventory-service-url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Pedidos
+        url: /docs/orders
+      - name: Inventario
+        url: /docs/inventory

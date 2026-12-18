@@ -1,0 +1,19 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Build
+target/
+*.class
+*.jar
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Entregas
+*.zip
+
+# Env
+.env
